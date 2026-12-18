@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Crosshair, Volume2, VolumeX, BookOpen, RotateCcw, Play, Pause, ArrowRight } from "lucide-react";
+import { Volume2, VolumeX, BookOpen, RotateCcw, Play, Pause, ArrowRight } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Slider } from "@/components/ui/slider";
 import { Duel, type View, actions } from "./duel";
@@ -8,6 +8,8 @@ import { Stage } from "./stage";
 export default function Home(){
  const host=useRef<HTMLDivElement>(null), game=useRef<Duel|null>(null), stage=useRef<Stage|null>(null);
  const [view,setView]=useState<View|null>(null),[ready,setReady]=useState(false),[error,setError]=useState(""),[help,setHelp]=useState(false),[sound,setSound]=useState(true),[mode,setMode]=useState("duel");
+ // The Three.js stage is created imperatively here; flag readiness once it exists.
+ // eslint-disable-next-line react-hooks/set-state-in-effect
  useEffect(()=>{let s:Stage;try{s=new Stage(host.current!);stage.current=s;const d=new Duel(s,setView);game.current=d;setReady(true);return()=>{d.destroy();s.destroy()}}catch(e){setError("The 3D scene couldn't start. Enable hardware acceleration or try another browser.");console.error(e)}},[]);
  const active=view?.phase==="fight",replay=view?.phase==="replay",ended=view?.phase==="end",menu=!view||view.phase==="menu";
  const start=()=>{game.current?.start(mode);setHelp(false)};
